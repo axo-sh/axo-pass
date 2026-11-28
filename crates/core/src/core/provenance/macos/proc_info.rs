@@ -119,7 +119,8 @@ impl ProcInfo {
 
         // The team identifier comes from an entitlement the binary sets itself,
         // so a claimed team counts only when Apple signed the code itself (for
-        // example Xcode's git) or an Apple-issued certificate for that team did.
+        // example Xcode's git) or an Apple-issued certificate for that team
+        // signed it.
         let team_ok = match signing_info
             .as_ref()
             .map(|s| s.team_identifier.as_str())
@@ -226,8 +227,8 @@ impl ProcInfo {
     // }
 
     pub fn is_user_visible(&self) -> bool {
-        // if no signing info, assume it's user visible (e.g. a script or unsigned
-        // binary)
+        // if no signing info, assume it's user visible (e.g. a script or
+        // unsigned binary)
         if self.signing_info.is_none() {
             return true;
         }

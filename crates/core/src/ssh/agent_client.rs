@@ -38,8 +38,8 @@ pub fn get_agent_status_for_socket<P: AsRef<Path>>(socket_path: P) -> AgentStatu
     }
 
     // note: not using the tokio UnixStream because we want to run this check
-    // prior to forking the daemon, and initializing a tokio runtime to execute the
-    // async code causes the forked process to crash/
+    // prior to forking the daemon, and initializing a tokio runtime to execute
+    // the async code causes the forked process to crash/
     match std::os::unix::net::UnixStream::connect(socket_path) {
         Ok(_) => AgentStatus::Running,
         Err(_) => AgentStatus::StaleSocket,
@@ -263,8 +263,8 @@ pub async fn request_agent_info() -> Result<AgentInfo, SshAgentClientError> {
 }
 
 pub async fn list_system_agent_identities() -> Result<Vec<Identity>, SshAgentClientError> {
-    // in the terminal, we set ORIGINAL_SSH_AUTH_SOCK in a preexec hook if our agent
-    // is running
+    // in the terminal, we set ORIGINAL_SSH_AUTH_SOCK in a preexec hook if our
+    // agent is running
     let socket_path = std::env::var("ORIGINAL_SSH_AUTH_SOCK")
         .ok()
         .or_else(|| std::env::var("SSH_AUTH_SOCK").ok());

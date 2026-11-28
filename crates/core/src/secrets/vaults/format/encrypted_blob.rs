@@ -66,7 +66,8 @@ impl<T: Serialize + for<'de2> Deserialize<'de2> + Zeroize> EncryptedBlob<T> {
     pub fn encrypt(value: &T, cipher: &Aes256Gcm, aad: Vec<String>) -> Result<Self, Error> {
         let nonce = Aes256Gcm::generate_nonce(&mut OsRng);
         // Zeroizing so the plaintext JSON (which may itself be a secret, e.g.
-        // a credential value or raw file key) doesn't linger unzeroized on the heap.
+        // a credential value or raw file key) doesn't linger unzeroized
+        // on the heap.
         let serialized = Zeroizing::new(
             serde_json::to_string(&value).map_err(|_| Error::VaultSecretEncryptionError)?,
         );

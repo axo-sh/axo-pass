@@ -135,9 +135,9 @@ impl FolderWatch {
         _ids: NonNull<FSEventStreamEventId>,
     ) {
         // SAFETY: `info` is the context of `start`, valid until drop, which
-        // waits for this callback. Without `kFSEventStreamCreateFlagUseCFTypes`,
-        // `paths` is an array of `count` C strings, and `flags` is an array of
-        // `count` flag sets.
+        // waits for this callback. Without
+        // `kFSEventStreamCreateFlagUseCFTypes`, `paths` is an array of `count`
+        // C strings, and `flags` is an array of `count` flag sets.
         let (context, paths, flags) = unsafe {
             (
                 &*info.cast::<WatchContext>(),

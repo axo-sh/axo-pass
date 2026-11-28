@@ -78,11 +78,11 @@ impl KeychainQuery for ManagedKeyQuery {
             let query = ManagedKey::common_attrs(self.label.clone());
 
             // if only kSecReturnRef is specified, a SecKeyRef is returned
-            // otherwise a dict with attributes and including SecKeyRef is returned
-            // where SecKeyRef is under the kSecValueRef key
+            // otherwise a dict with attributes and including SecKeyRef is
+            // returned where SecKeyRef is under the kSecValueRef key
             // https://developer.apple.com/documentation/security/item-return-result-keys
-            // we request both because the user label is only present in the return
-            // attributes
+            // we request both because the user label is only present in the
+            // return attributes
             query.add(kSecReturnRef, CFBoolean::new(true));
             query.add(kSecReturnAttributes, CFBoolean::new(true));
             if let Some(key_class) = &self.key_class {

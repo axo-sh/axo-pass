@@ -2188,7 +2188,8 @@ impl Vault {
         // add or update credential in item.credentials
         item.credentials.insert(cred_id, cred_overview);
 
-        // update indices. note: if credential already exists, the following should just
+        // update indices.
+        // note: if credential already exists, the following should just
         // overwrite the existing keys.
         self.item_credential_index
             .insert((item_key.to_string(), cred_key), (item_id, cred_id));

@@ -98,7 +98,8 @@ impl SystemSshKey {
         {
             pubkey
         } else {
-            // Fall back to parsing the private key (only works for unencrypted keys)
+            // Fall back to parsing the private key. This only works for
+            // unencrypted keys.
             let privkey = PrivateKey::read_openssh_file(path)
                 .map_err(|e| anyhow!("Failed to read private key file: {e}"))?;
             if privkey.is_encrypted() {

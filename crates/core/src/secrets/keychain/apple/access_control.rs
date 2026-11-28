@@ -24,7 +24,8 @@ impl AccessControl {
             match self {
                 AccessControl::GenericPassword => SecAccessControl::with_flags(
                     None,
-                    // not *thisDeviceOnly to allow password access across device restores
+                    // not *thisDeviceOnly to allow password access across
+                    // device restores
                     kSecAttrAccessibleWhenUnlocked,
                     SecAccessControlCreateFlags::UserPresence,
                     cf_error.out(),

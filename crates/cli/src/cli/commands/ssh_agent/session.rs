@@ -322,8 +322,8 @@ impl SshAgentSession {
         if stored_cred.dest_constraints().is_empty() {
             log::debug!("request: sign with identity {fingerprint} (no constraints)");
         } else {
-            // we have an openssh destination constraints, so we must validate session
-            // binding.
+            // we have an openssh destination constraints, so we must validate
+            // session binding.
             if self.sessions.is_empty() {
                 return Err(AgentError::Other(
                     "Refusing use of destination-constrained key to sign on unbound connection"
@@ -331,8 +331,9 @@ impl SshAgentSession {
                 ));
             }
 
-            // we require that the request is an openssh userauth request, per openssh spec
-            // (RFC4252 SSH2_MSG_USERAUTH_REQUEST with additional server host key)
+            // we require that the request is an openssh userauth request, per
+            // openssh spec (RFC4252 SSH2_MSG_USERAUTH_REQUEST with additional
+            // server host key)
             // https://www.openssh.org/agent-restrict.html
             // https://github.com/openssh/openssh-portable/blob/master/ssh-agent.c (see process_sign_request2)
             // https://github.com/openssh/openssh-portable/blob/a6f8f793d427a831be1b350741faa4f34066d55f/ssh-agent.c#L864-L914
@@ -460,7 +461,8 @@ impl Session for SshAgentSession {
             }
         }
 
-        // get managed keys as well. A vault key the agent loaded is listed above.
+        // get managed keys as well. A vault key the agent loaded is listed
+        // above.
         identities.extend(
             list_managed_credentials(self.requester())
                 .iter()
@@ -531,8 +533,8 @@ impl Session for SshAgentSession {
         };
 
         // Looked up here for the audit record. `signature_for` does its own
-        // lookup, with the checks that gate the signature. The credential is not
-        // held across an await: it is not `Send`.
+        // lookup, with the checks that gate the signature. The credential is
+        // not held across an await: it is not `Send`.
         let (key_label, comment, source) = {
             let cred = self.find_credential(&pubkey_data).await;
             let key_label = cred.as_ref().and_then(|c| c.key_label());
@@ -543,7 +545,8 @@ impl Session for SshAgentSession {
             (key_label, comment, source)
         };
 
-        // One `ssh.sign` event is recorded for the request, whatever the outcome.
+        // One `ssh.sign` event is recorded for the request, whatever the
+        // outcome.
         let result = match loaded {
             Err(e) => Err(e),
             Ok(approved_by_load) => {
@@ -576,14 +579,16 @@ impl Session for SshAgentSession {
         if let Ok(Some(bind)) = extension.parse_message::<proto::extension::SessionBind>() {
             self.session_bind_attempted = true;
 
-            // note that the hostkey for destination constraints is fetched by ssh-add from
-            // the local known_hosts files (used to map the host names given on the
-            // command-line to hostkeys before passing them to ssh-agent). This
-            // means that all the keys for all the hosts that the user lists
-            // must be present in the right place (the machine running ssh-add)
-            // and the right time (when ssh-add is run).
+            // note that the hostkey for destination constraints is fetched by
+            // ssh-add from the local known_hosts files (used to map the host
+            // names given on the command-line to hostkeys before passing them
+            // to ssh-agent). This means that all the keys for all the hosts
+            // that the user lists must be present in the right place (the
+            // machine running ssh-add) and the right time (when ssh-add is
+            // run).
 
-            // Validate the server's signature of the session id using the public hostkey.
+            // Validate the server's signature of the session id using the
+            // public hostkey.
             // note: destination restricted keys cannot be used for signing
             bind.verify_signature()?;
 

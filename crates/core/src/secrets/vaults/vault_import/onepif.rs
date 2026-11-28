@@ -311,8 +311,8 @@ impl RawItem {
             )
             .collect();
 
-        // `passwords.Password` items keep the secret in `secureContents.password`
-        // rather than a web-form field.
+        // `passwords.Password` items keep the secret in
+        // `secureContents.password` rather than a web-form field.
         if let Some(password) = sc.password
             && !password.is_empty()
         {

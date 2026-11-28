@@ -93,8 +93,8 @@ impl ManagedSshKey {
             .sign(data)
             .map_err(|e| anyhow!("Failed to sign data: {e}"))?;
 
-        // The Secure Enclave returns ECDSA P-256 signatures in DER/ASN.1 format.
-        // Parse it and encode r and s encoded as MPInts for SSH.
+        // The Secure Enclave returns ECDSA P-256 signatures in DER/ASN.1
+        // format. Parse it and encode r and s encoded as MPInts for SSH.
         let (r, s) = p256::ecdsa::Signature::from_der(&der_sig_bytes)
             .map_err(|e| anyhow!("Failed to parse DER signature: {e}"))?
             .split_bytes();

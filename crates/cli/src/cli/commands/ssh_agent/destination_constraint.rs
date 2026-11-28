@@ -94,7 +94,8 @@ fn validate_session_hop(
     log::debug!("Validating {hop} (forwarding={is_forwarding})");
 
     let checked_user = if session_hop.is_final() {
-        // For a signature request (user is some), the final hop must not be forwarding
+        // For a signature request (user is some), the final hop must not be
+        // forwarding
         if user.is_some() && is_forwarding {
             bail!("Tried to sign on forwarding hop")
         }
@@ -183,7 +184,8 @@ fn permitted_by_dest_constraints(
             // expect no hostname and no keys
             None => from.hostname.is_empty() && from.keys.is_empty(),
             // for subsequent hops, expect *explicit* allowed origin key
-            // this means that if from keys are empty, it cannot be used on subsequent hops
+            // this means that if from keys are empty, it cannot be used on
+            // subsequent hops
             Some(origin) => from.keys.iter().any(|k| k.keyblob == *origin),
         };
         if !from_matches {

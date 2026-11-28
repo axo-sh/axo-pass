@@ -28,8 +28,9 @@ pub(super) fn load_env_files(patterns: &[String]) -> Result<Vec<(String, String)
     let mut env_vars = Vec::new();
     for pattern in patterns {
         let paths = glob(pattern).map_err(|e| anyhow!("Invalid pattern '{pattern}': {e}"))?;
-        // partition so we can check for all GlobErrors upfront and then sort the paths
-        // before reading the files so the read order is deterministic.
+        // partition so we can check for all GlobErrors upfront and then sort
+        // the paths before reading the files so the read order is
+        // deterministic.
         let (mut paths, errors): (Vec<_>, Vec<_>) = paths.partition_result();
         if !errors.is_empty() {
             let err_list = errors.into_iter().map(|e| e.to_string()).join("\n");
@@ -65,8 +66,8 @@ impl ExecCommand {
         let mut command = Command::new(program);
         command.args(args);
 
-        // clear env and use the prepared env (which includes the existing env with
-        // interpolated values from env files)
+        // clear env and use the prepared env (which includes the existing env
+        // with interpolated values from env files)
         command.env_clear().envs(&env);
 
         // exec the command, replacing this process.

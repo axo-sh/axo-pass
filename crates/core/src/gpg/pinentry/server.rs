@@ -115,8 +115,8 @@ impl<R: AsyncRead + Unpin, W: AsyncWrite + Unpin> PinentryServer<R, W> {
                     }
                 },
 
-                // `--one-button` asks for a notice with nothing to decline, which
-                // is a MESSAGE by another name.
+                // `--one-button` asks for a notice with nothing to decline,
+                // which is a MESSAGE by another name.
                 "CONFIRM" if args.is_some_and(|a| a.trim() == "--one-button") => {
                     match handler.message(description.as_deref()).await {
                         Ok(()) => self.send_ok(None).await?,

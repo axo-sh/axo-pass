@@ -339,7 +339,7 @@ mod tests {
 
             assert_eq!(names(&dirs.folder), ["a.json", "b.json"], "{place:?}");
             assert!(names(&dirs.cache).is_empty(), "{place:?}");
-            // `write_temp` creates with the default mode, `O_TMPFILE` with 0600.
+            // `write_temp` uses the default mode and `O_TMPFILE` uses 0600.
             if place == TempPlace::Tmpfile {
                 let mode = fs::metadata(dirs.folder.join("a.json")).unwrap().mode();
                 assert_eq!(mode & 0o777, 0o600 & !current_umask());

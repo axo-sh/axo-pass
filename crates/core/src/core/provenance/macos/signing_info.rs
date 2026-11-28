@@ -34,9 +34,9 @@ pub struct SigningInfo {
 }
 
 impl SigningInfo {
-    // this gets signing information for a given SecStaticCode, which can be used to
-    // determine the code signature and entitlements of a process. This is useful
-    // for determining if a process is part of axo/axo-pass or not.
+    // this gets signing information for a given SecStaticCode, which can be
+    // used to determine the code signature and entitlements of a process. This
+    // is useful for determining if a process is part of axo/axo-pass or not.
     pub fn from_sec_code(static_code: &SecStaticCode) -> Option<SigningInfo> {
         unsafe {
             let mut raw: *const CFDictionary = ptr::null();

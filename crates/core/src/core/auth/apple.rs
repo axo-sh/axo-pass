@@ -136,8 +136,8 @@ static AUTH_THREAD: LazyLock<Mutex<mpsc::Sender<AuthMessage>>> = LazyLock::new(|
             // Shared LAContext for the thread; allows reuse.
             let mut thread_la_context = init_shared_la_context();
 
-            // Whether `thread_la_context` has been authenticated, so evaluating a
-            // policy on it returns without showing a prompt.
+            // Whether `thread_la_context` has been authenticated, so evaluating
+            // a policy on it returns without showing a prompt.
             let mut shared_authenticated = false;
 
             // One pool per message rather than one around the loop: a pool
@@ -169,10 +169,10 @@ static AUTH_THREAD: LazyLock<Mutex<mpsc::Sender<AuthMessage>>> = LazyLock::new(|
                                 unreachable!("foreign contexts run on the caller's thread")
                             },
                         };
-                        // The shared context has no LAAuthenticationView, so evaluating
-                        // it before the app adopts an authenticated context would show
-                        // the system dialog. Fail instead, and let the app unlock with
-                        // its own prompt.
+                        // The shared context has no LAAuthenticationView, so
+                        // evaluating it before the app adopts an authenticated
+                        // context would show the system dialog. Fail instead,
+                        // and let the app unlock with its own prompt.
                         if is_shared
                             && !shared_authenticated
                             && !matches!(work.auth, AuthMethod::None)
@@ -183,17 +183,19 @@ static AUTH_THREAD: LazyLock<Mutex<mpsc::Sender<AuthMessage>>> = LazyLock::new(|
                                 .send(Err(KeychainError::AuthenticationExpired));
                             return;
                         }
-                        // The adopted context can lose its authentication while the
-                        // app still shows as unlocked. Evaluating it then would show the
-                        // system dialog. Disallow interaction so the evaluation fails
-                        // with `NotInteractive` and the app locks instead.
+                        // The adopted context can lose its authentication while
+                        // the app still shows as unlocked. Evaluating it then
+                        // would show the system dialog. Disallow interaction so
+                        // the evaluation fails with `NotInteractive` and the
+                        // app locks instead.
                         if is_shared {
                             unsafe { selected_la_ctx.setInteractionNotAllowed(true) };
                         }
-                        // An authenticated shared context does not show a prompt, so we
-                        // skip the auth lock. Otherwise an open prompt panel would block
-                        // vault reads. This includes access control evaluations, since the
-                        // device owner auth already satisfies the user presence the items
+                        // An authenticated shared context does not show a
+                        // prompt, so we skip the auth lock. Otherwise an open
+                        // prompt panel would block vault reads. This includes
+                        // access control evaluations, since the device owner
+                        // auth already satisfies the user presence the items
                         // require.
                         let lock = if is_shared {
                             AuthLock::Skip
@@ -389,8 +391,9 @@ fn authenticate(
 
         match result {
             Err(KeychainError::SystemCancelled) if is_foreign_context => {
-                // Don't retry foreign contexts on system cancellation, since it's probably
-                // caused by external factors like the screen being locked.
+                // Don't retry foreign contexts on system cancellation, since
+                // it's probably caused by external factors like the screen
+                // being locked.
                 return Err(KeychainError::SystemCancelled);
             },
             Err(KeychainError::SystemCancelled) if attempts_left > 0 => {

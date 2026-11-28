@@ -41,8 +41,9 @@ fn fingerprint_and_state_key_match_fixed_vectors() {
     //   openssl kdf -keylen 32 -kdfopt digest:SHA256 -kdfopt hexkey:$K \
     //     -kdfopt hexsalt:6f1c2b9e5d4a4c3b8a291e0f2d3c4b5a \
     //     -kdfopt info:ap-state-key-v1 HKDF
-    // The second vault id of `two_vault_ids_give_two_state_keys_for_one_sync_key`
-    // takes hexsalt 6f1c2b9e5d4a4c3b8a291e0f2d3c4b5b.
+    // The second vault id of
+    // `two_vault_ids_give_two_state_keys_for_one_sync_key` takes hexsalt
+    // 6f1c2b9e5d4a4c3b8a291e0f2d3c4b5b.
     let key = vector_key();
     assert_eq!(
         key.fingerprint().0.to_vec(),

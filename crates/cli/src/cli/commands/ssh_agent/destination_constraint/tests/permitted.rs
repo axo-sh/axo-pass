@@ -39,8 +39,9 @@ fn subsequent_hop_rejects_with_origin_constraint() {
     let origin_key = &TEST_RSA_KEY;
     let dest_key = &TEST_ED25519_KEY;
 
-    // Should fail because we have an origin but constraint only valid for first hop
-    // note: this isn't really possible, since openssh doesn't allow this syntax
+    // Should fail because we have an origin but constraint only valid for first
+    // hop.
+    // note: not really possible, since openssh doesn't allow this syntax
     let result = permitted_by_dest_constraints(
         SessionHop::IntermediateHop {
             origin: origin_key,
@@ -139,8 +140,8 @@ fn username_checked_against_constraint() {
 
 #[test]
 fn empty_hostname_returns_wildcard() {
-    // not sure how this would happen with ssh-add, but test the wildcard behavior
-    // anyway
+    // not sure how this would happen with ssh-add, but test the wildcard
+    // behavior anyway
     let origin_key = &TEST_RSA_KEY;
     let dest_key = &TEST_ED25519_KEY;
     let result = permitted_by_dest_constraints(

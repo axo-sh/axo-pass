@@ -222,7 +222,7 @@ fn corrupt_file_lists_no_keys() {
 #[test]
 fn unreadable_file_lists_no_keys() {
     let dir = tempfile::tempdir().unwrap();
-    // A directory at the path fails the read with an error other than not found.
+    // A directory at the path fails the read with an error besides not found.
     let path = dir.path().join("ssh-vault-keys.json");
     fs::create_dir(&path).unwrap();
 

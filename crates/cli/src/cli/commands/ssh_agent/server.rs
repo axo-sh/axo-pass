@@ -72,7 +72,8 @@ impl SshAgentServer {
             return Err(SshAgentError::ServerSocketFileExists(socket_path.clone()));
         }
 
-        // check if the default socket path exist (created by another agent/stale file)
+        // check if the default socket path exist (created by another
+        // agent/stale file)
         let socket_path = default_socket_path();
         if socket_path.exists() {
             return Err(SshAgentError::ServerSocketFileExists(socket_path.clone()));
@@ -159,10 +160,11 @@ impl SshAgentServer {
         // of connecting to a listener that is no longer accepting.
         let _ = fs::remove_file(socket_path);
 
-        // ssh_agent_lib::agent::listen spawns a detached task per connection and
-        // gives us no handle to join. Give in-flight sessions a moment to finish
-        // their current request/response before the runtime is torn down, or
-        // they hit the tail end of a read/write with a shutdown-related IO error.
+        // ssh_agent_lib::agent::listen spawns a detached task per connection
+        // and gives us no handle to join. Give in-flight sessions a moment to
+        // finish their current request/response before the runtime is torn
+        // down, or they hit the tail end of a read/write with a
+        // shutdown-related IO error.
         tokio::time::sleep(Duration::from_millis(300)).await;
 
         audit::record_lifecycle(Action::SshAgentStop, Outcome::Succeeded, None, None);

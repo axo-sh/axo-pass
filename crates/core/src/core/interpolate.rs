@@ -140,7 +140,8 @@ mod tests {
                 "https://example.com/vault/item/cred",
                 "https://example.com/vault/item/cred",
             ),
-            // missing credential segment — regex requires all three path components
+            // missing credential segment — regex requires all three path
+            // components
             ("axo://vault/item", "axo://vault/item"),
             // replace url with ERROR (resolver fails the reference)
             ("axo://nonexistent-vault/my-item/my-cred", "ERROR"),

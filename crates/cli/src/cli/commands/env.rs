@@ -32,7 +32,8 @@ impl EnvCommand {
 
     /// POSIX shell script that exports the variables from the env files.
     fn try_render(&self) -> Result<String, anyhow::Error> {
-        // Later definitions override earlier ones. A sorted map gives stable output.
+        // Later definitions override earlier ones. A sorted map gives stable
+        // output.
         let vars: BTreeMap<String, String> = load_env_files(&self.env_files)?.into_iter().collect();
         for key in vars.keys() {
             if !is_shell_identifier(key) {
