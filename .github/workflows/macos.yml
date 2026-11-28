@@ -1,29 +1,27 @@
 name: 'macOS'
 
 on:
-  push:
-    branches:
-      - main
-  pull_request:
-  workflow_dispatch:
   workflow_call:
 
 jobs:
   test-macos:
-    runs-on: macos-latest
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
     steps:
       - uses: actions/checkout@v7
 
-      - name: install Rust stable
-        uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: 1.100.0
+      - name: install Rust
+        run: rustup toolchain install
 
       - name: Rust cache
         uses: swatinem/rust-cache@v2
 
-      - name: check
-        run: cargo check --workspace --all-targets
+      - name: clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
 
       - name: test
         run: cargo test --workspace

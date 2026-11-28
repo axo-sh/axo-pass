@@ -1,0 +1,54 @@
+name: 'CI'
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  linux:
+    uses: ./.github/workflows/linux.yml
+
+  macos:
+    uses: ./.github/workflows/macos.yml
+
+  ios:
+    uses: ./.github/workflows/ios.yml
+
+  # Nightly rustfmt is required by the unstable options in rustfmt.toml.
+  fmt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: install nightly rustfmt
+        run: rustup toolchain install nightly-2026-11-01 --profile minimal --component rustfmt
+
+      - name: fmt
+        run: cargo +nightly-2026-11-01 fmt --all --check
+
+  # Single required check for branch protection.
+  all-checks:
+    needs: [fmt, linux, macos, ios]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: check results
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for r in $RESULTS; do
+            [ "$r" = "success" ] || { echo "job result: $r"; exit 1; }
+          done

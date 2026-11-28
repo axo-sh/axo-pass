@@ -7,27 +7,32 @@ on:
   workflow_dispatch:
 
 jobs:
-  test-macos:
-    uses: ./.github/workflows/macos.yml
-
-  test-linux:
-    uses: ./.github/workflows/linux.yml
+  ci:
+    uses: ./.github/workflows/ci.yml
 
   release:
-    needs: [test-macos, test-linux]
-    runs-on: macos-latest
+    needs: [ci]
+    runs-on: macos-26
+    timeout-minutes: 60
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v7
 
-      - name: install Rust stable
-        uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: 1.100.0
+      # No Rust cache here. Release builds start clean so that cached
+      # artifacts from other runs cannot enter a signed release.
+      - name: install Rust
+        run: rustup toolchain install
 
-      - name: Rust cache
-        uses: swatinem/rust-cache@v2
+      - name: Check tag matches crate version
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(cargo metadata --no-deps --format-version 1 \
+            | jq -r '.packages[] | select(.name == "axo-pass-cli") | .version')
+          [ "v$version" = "$GITHUB_REF_NAME" ] || {
+            echo "tag $GITHUB_REF_NAME does not match crate version v$version"
+            exit 1
+          }
 
       # Generates Swift bindings and the FFI static library.
       - name: Build FFI
