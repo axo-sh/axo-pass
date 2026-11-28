@@ -35,7 +35,7 @@ logs = "tail -F ~/Library/Logs/Axo\\ Pass/app.log"
 
 fmt = [
   "cargo clippy --workspace --all-targets --fix --allow-dirty --allow-staged",
-  "cargo +nightly fmt --all",
+  "cargo +nightly-2026-11-01 fmt --all",
 ]
 "fmt:app" = "swift format -i --recursive ."
 "fmt:all" = { command = [":fmt", ":fmt:app"], parallel = true }
