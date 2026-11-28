@@ -3,6 +3,9 @@ name: 'Linux'
 on:
   workflow_call:
 
+permissions:
+  contents: read
+
 jobs:
   check-linux:
     runs-on: ubuntu-latest

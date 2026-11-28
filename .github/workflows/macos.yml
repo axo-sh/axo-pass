@@ -3,6 +3,9 @@ name: 'macOS'
 on:
   workflow_call:
 
+permissions:
+  contents: read
+
 jobs:
   test-macos:
     runs-on: ${{ matrix.os }}

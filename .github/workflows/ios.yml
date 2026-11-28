@@ -3,6 +3,9 @@ name: 'iOS'
 on:
   workflow_call:
 
+permissions:
+  contents: read
+
 jobs:
   check-ios:
     runs-on: macos-26
