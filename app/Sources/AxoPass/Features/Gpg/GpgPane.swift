@@ -9,11 +9,7 @@ struct GpgPane: View {
 
   var body: some View {
     List(selection: $model.selectedFingerprint) {
-      if let err = model.loadError {
-        Label(err, systemImage: "exclamationmark.circle")
-          .font(.caption)
-          .foregroundStyle(.red)
-      } else {
+      if model.loadError == nil {
         // Secret keys lead the list without a header of their own: they are
         // the usual case, and the "Public Only" header below says what the
         // split is.
@@ -50,9 +46,9 @@ struct GpgPane: View {
       }
     }
     .overlay {
-      if model.loadError == nil && model.keys.isEmpty && model.orphanedPasswords.isEmpty
-        && !model.isLoading
-      {
+      if let err = model.loadError {
+        errorState(err)
+      } else if model.keys.isEmpty && model.orphanedPasswords.isEmpty && !model.isLoading {
         emptyState
       }
     }
@@ -77,6 +73,17 @@ struct GpgPane: View {
     .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification))
     { _ in
       model.refreshConfStatus()
+    }
+  }
+
+  /// Shown if the keys could not be read, for example if gpg is not installed.
+  private func errorState(_ message: String) -> some View {
+    ContentUnavailableView {
+      Label("Cannot Read GPG Keys", systemImage: "exclamationmark.triangle")
+    } description: {
+      Text(message)
+    } actions: {
+      Button("Reload") { Task { await model.reload() } }
     }
   }
 
