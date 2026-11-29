@@ -190,7 +190,10 @@ struct VaultsSidebar: View {
       Label {
         Text("Today")
       } icon: {
+        // Colored on the image, since the sidebar ignores the label tint on
+        // macOS 27.
         Image(systemName: "sun.max.fill")
+          .foregroundStyle(.orange)
       }
       .tint(.orange)
       Spacer(minLength: 0)
