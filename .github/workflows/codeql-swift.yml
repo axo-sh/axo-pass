@@ -46,7 +46,7 @@ jobs:
       - name: Build Swift app
         run: |
           ./scripts/build-ffi.sh
-          swift build --package-path app
+          swift build --package-path app --arch arm64
 
       - name: Analyze
         uses: github/codeql-action/analyze@v4
