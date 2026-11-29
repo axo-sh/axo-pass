@@ -97,6 +97,8 @@ struct ItemsPane: View {
         }
       } else if let vault = model.selectedVault, model.itemLoadFailures[vault.key] == nil {
         emptyState
+      } else if model.selectedVault == nil, model.isAllVaults {
+        allVaultsEmptyState
       }
     }
     .safeAreaInset(edge: .top, spacing: 0) {
@@ -196,6 +198,26 @@ struct ItemsPane: View {
       }
       .menuStyle(.button)
       .fixedSize()
+    }
+  }
+
+  /// Shown for an item type or "All Secrets" with no items. Items are added
+  /// from a vault, so there are no actions. The description notes vaults that
+  /// could not be loaded, since this view has no failure banner.
+  private var allVaultsEmptyState: some View {
+    let type = model.selectedItemType
+    return ContentUnavailableView {
+      Label(
+        type.map { "No \($0.title)" } ?? "No Items",
+        systemImage: type?.systemImage ?? "tray")
+    } description: {
+      if !model.itemLoadFailures.isEmpty {
+        Text("Some vaults could not be loaded.")
+      } else {
+        Text(
+          type.map { "\($0.title) from all vaults appear here." }
+            ?? "Items from all vaults appear here.")
+      }
     }
   }
 
