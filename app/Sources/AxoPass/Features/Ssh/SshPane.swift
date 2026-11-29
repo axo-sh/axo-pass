@@ -113,9 +113,12 @@ struct SshPane: View {
         "Generate a key in a vault, import a key file, or create a key that stays in the "
           + "Secure Enclave. Keys in ~/.ssh are listed without an import.")
     } actions: {
-      Button("Generate Vault Key") { showingGenerateVaultKey = true }
-      Button("Import Key from File") { showingImportVaultKey = true }
-      Button("New Secure Enclave Key") { showingAddKeyConfirmation = true }
+      // Stacked, since the three buttons do not fit side by side in this column.
+      VStack(spacing: 8) {
+        Button("Generate Vault Key") { showingGenerateVaultKey = true }
+        Button("Import Key from File") { showingImportVaultKey = true }
+        Button("New Secure Enclave Key") { showingAddKeyConfirmation = true }
+      }
     }
   }
 
