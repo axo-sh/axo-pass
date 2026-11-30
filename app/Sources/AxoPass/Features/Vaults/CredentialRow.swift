@@ -248,7 +248,7 @@ struct CredentialRow: View {
       } else {
         valueBox
           .overlay(alignment: .topTrailing) { valueOverlay }
-          .onHover { hoveringValue = $0 }
+          .trackingHover($hoveringValue)
           .animation(.easeInOut(duration: 0.12), value: hoveringValue)
           .animation(.easeInOut(duration: 0.12), value: copied)
       }
@@ -752,7 +752,7 @@ struct CredentialRow: View {
           fieldActions
         }
       }
-      .onHover { hoveringValue = $0 }
+      .trackingHover($hoveringValue)
       .animation(.easeInOut(duration: 0.12), value: hoveringValue)
       .animation(.easeInOut(duration: 0.12), value: copied)
 
