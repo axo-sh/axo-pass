@@ -5,6 +5,12 @@ import SwiftUI
 /// Number of vaults listed before "Show more".
 private let collapsedVaultLimit = 8
 
+/// Whether the sidebar's toolbar items are shown in its part of the bar, with
+/// the search button in the detail column. Earlier macOS versions put all
+/// three buttons in the sidebar toolbar.
+let usesSidebarToolbarItems = ProcessInfo.processInfo.isOperatingSystemAtLeast(
+  OperatingSystemVersion(majorVersion: 26, minorVersion: 0, patchVersion: 0))
+
 /// Grouping of the Library section.
 private enum LibraryMode: String {
   case vaults
@@ -32,6 +38,8 @@ struct VaultsSidebar: View {
   // Whether the selection after the unlock was checked. The sidebar is
   // created again at each unlock.
   @State private var checkedStartSelection = false
+
+  private var minWidth: Double { usesSidebarToolbarItems ? 220 : 160 }
 
   private var selectionBinding: Binding<SidebarDestination?> {
     Binding(
@@ -86,41 +94,30 @@ struct VaultsSidebar: View {
       .collapsible(false)
     }
     .listStyle(.sidebar)
-    .navigationSplitViewColumnWidth(min: 160, ideal: 200)
+    .navigationSplitViewColumnWidth(min: minWidth, ideal: minWidth + 20)
     .focusedSceneValue(\.newVaultAction, { showingNewVaultSheet = true })
+    // The sidebar cannot be hidden. The split view collapser also stops the
+    // divider from collapsing it.
+    .toolbar(removing: .sidebarToggle)
     .toolbar {
-      ToolbarItemGroup(placement: .primaryAction) {
-        // Push the search button to the trailing edge of the sidebar toolbar.
-        Spacer()
-        // Sync status of all vaults. Opens the status of the only vault with a
-        // notice, or Settings > Sync.
-        Button {
-          if let vault = sync.singleNoticeVault {
-            sync.showInMain(.status(vault))
-          } else {
-            windows.requestSettings(tab: .sync)
+      if #available(macOS 26, *) {
+        ToolbarItemGroup(placement: .primaryAction) {
+          syncButton
+          lockButton
+        }
+      } else {
+        ToolbarItemGroup(placement: .primaryAction) {
+          // Push the search button to the trailing edge of the sidebar toolbar.
+          Spacer()
+          syncButton
+          lockButton
+          Button {
+            windows.toggleKeyWindowPalette()
+          } label: {
+            Label("Search", systemImage: "magnifyingglass")
           }
-        } label: {
-          Label {
-            Text("Sync Settings")
-          } icon: {
-            SpinningSyncIcon(
-              isSpinning: sync.activePairing != nil, needsAttention: sync.needsAttention)
-          }
+          .help("Search all items. ⌘K")
         }
-        .help(syncHelp)
-        Button {
-          model.lock()
-        } label: {
-          Label("Lock", systemImage: "lock")
-        }
-        .help("Lock")
-        Button {
-          windows.toggleKeyWindowPalette()
-        } label: {
-          Label("Search", systemImage: "magnifyingglass")
-        }
-        .help("Search all items. ⌘K")
       }
     }
     .safeAreaInset(edge: .bottom) {
@@ -397,6 +394,35 @@ struct VaultsSidebar: View {
     Task { titleSheet = await .renameVault(vault, model: model) }
   }
 
+  /// Sync status of all vaults. Opens the status of the only vault with a
+  /// notice, or Settings > Sync.
+  private var syncButton: some View {
+    Button {
+      if let vault = sync.singleNoticeVault {
+        sync.showInMain(.status(vault))
+      } else {
+        windows.requestSettings(tab: .sync)
+      }
+    } label: {
+      Label {
+        Text("Sync Settings")
+      } icon: {
+        SpinningSyncIcon(
+          isSpinning: sync.activePairing != nil, needsAttention: sync.needsAttention)
+      }
+    }
+    .help(syncHelp)
+  }
+
+  private var lockButton: some View {
+    Button {
+      model.lock()
+    } label: {
+      Label("Lock", systemImage: "lock")
+    }
+    .help("Lock")
+  }
+
   /// Help text of the sync toolbar button.
   private var syncHelp: String {
     if sync.activePairing != nil { return "Pairing in progress. Open Sync Settings." }
@@ -507,19 +533,26 @@ private struct LibraryModePicker: View {
     return Button {
       withAnimation(.snappy(duration: 0.2)) { mode = value }
     } label: {
-      Label(title, systemImage: systemImage)
-        .font(.callout)
-        .foregroundStyle(isSelected ? .primary : .secondary)
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 4)
-        .background {
-          if isSelected {
-            RoundedRectangle(cornerRadius: 6)
-              .fill(Color.primary.opacity(0.1))
-              .matchedGeometryEffect(id: "selection", in: selection)
-          }
+      // Title and icon if they fit, and the icon alone in a narrow sidebar.
+      ViewThatFits(in: .horizontal) {
+        Label(title, systemImage: systemImage)
+          .lineLimit(1)
+        Label(title, systemImage: systemImage)
+          .labelStyle(.iconOnly)
+      }
+      .font(.callout)
+      .foregroundStyle(isSelected ? .primary : .secondary)
+      .help(title)
+      .frame(maxWidth: .infinity)
+      .padding(.vertical, 4)
+      .background {
+        if isSelected {
+          RoundedRectangle(cornerRadius: 6)
+            .fill(Color.primary.opacity(0.1))
+            .matchedGeometryEffect(id: "selection", in: selection)
         }
-        .contentShape(.rect)
+      }
+      .contentShape(.rect)
     }
     .buttonStyle(.plain)
     .accessibilityAddTraits(isSelected ? .isSelected : [])
