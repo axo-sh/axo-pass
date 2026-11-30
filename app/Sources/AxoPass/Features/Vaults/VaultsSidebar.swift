@@ -101,6 +101,8 @@ struct VaultsSidebar: View {
     .toolbar(removing: .sidebarToggle)
     .toolbar {
       if #available(macOS 26, *) {
+        // Push the buttons to the trailing edge of the sidebar toolbar.
+        ToolbarSpacer(.flexible)
         ToolbarItemGroup(placement: .primaryAction) {
           syncButton
           lockButton
