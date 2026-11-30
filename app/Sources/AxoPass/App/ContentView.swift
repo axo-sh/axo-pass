@@ -41,7 +41,9 @@ private struct MainView: View {
   var body: some View {
     NavigationSplitView {
       VaultsSidebar(sshModel: sshModel, gpgModel: gpgModel, ageModel: ageModel)
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: {
+        .onGeometryChange(for: CGFloat.self) {
+          $0.size.width
+        } action: {
           sidebarWidth = $0
         }
     } content: {
@@ -50,7 +52,8 @@ private struct MainView: View {
       detailPane
         .splitColumnCollapsed(
           model.isPageSelected && !usesZeroWidthPageColumn, index: 1,
-          extendsUnderSidebar: !model.isPageSelected, sidebarWidth: sidebarWidth)
+          extendsUnderSidebar: !model.isPageSelected, sidebarWidth: sidebarWidth
+        )
         .toolbar { searchButton }
     }
     // Vault SSH key credentials read their key entry from this model.
