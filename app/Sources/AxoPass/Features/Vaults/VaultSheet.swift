@@ -96,6 +96,8 @@ struct VaultSheet: View {
       }
       .formStyle(.grouped)
       .scrollBounceBehavior(.basedOnSize)
+      // A grouped form has no ideal height of its own on recent macOS releases.
+      .frame(minHeight: 360)
 
       HStack {
         Spacer()
